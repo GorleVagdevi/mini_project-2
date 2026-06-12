@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Video Player - FULLY WORKING</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #141e30, #243b55);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .player-app {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(0,0,0,0.75);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        h2 {
+            color: white;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .video-container {
+            background: black;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        video {
+            width: 100%;
+            display: block;
+            background: black;
+        }
+
+        .controls {
+            background: rgba(0,0,0,0.9);
+            padding: 12px 15px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            border-radius: 50px;
+        }
+
+        .ctrl-btn {
+            background: #e50914;
+            border: none;
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .ctrl-btn:hover {
+            background: #ff3344;
+            transform: scale(1.05);
+        }
+
+        .progress-area {
+            flex: 2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 5px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #e50914;
+            border-radius: 5px;
+        }
+
+        .time {
+            font-family: monospace;
+            color: white;
+            font-size: 12px;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .volume-control input {
+            width: 70px;
+            cursor: pointer;
+        }
+
+        select {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .upload-section {
+            margin-top: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .upload-section h3 {
+            color: white;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .upload-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .upload-row input[type="file"] {
+            flex: 2;
+            padding: 10px;
+            border-radius: 25px;
+            border: none;
+            background: white;
+        }
+
+        .upload-row input[type="text"] {
+            flex: 2;
+            padding: 10px;
+            border-radius: 25px;
+            border: none;
+        }
+
+        .btn {
+            background: #e50914;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #ff3344;
+        }
+
+        .btn-secondary {
+            background: #444;
+        }
+
+        .btn-secondary:hover {
+            background: #e50914;
+        }
+
+        .drag-zone {
+            border: 2px dashed #e50914;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+
+        .drag-zone.drag-over {
+            background: rgba(229,9,20,0.2);
+            border-color: #ff6666;
+        }
+
+        .status {
+            margin-top: 12px;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 13px;
+            background: rgba(0,0,0,0.5);
+            color: #ffaa66;
+        }
+
+        .playlist-section {
+            margin-top: 20px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 15px;
+            padding: 12px;
+        }
+
+        .playlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .playlist {
+            list-style: none;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .playlist li {
+            background: rgba(255,255,255,0.1);
+            padding: 10px 12px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            transition: 0.2s;
+        }
+
+        .playlist li:hover {
+            background: #e50914;
+            transform: translateX(5px);
+        }
+
+        .playlist li.active {
+            background: #e50914;
+        }
+
+        .small-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .small-btn:hover {
+            background: #e50914;
+        }
+    </style>
+</head>
+<body>
+<div class="player-app">
+    <h2>🎬 CUSTOM VIDEO PLAYER</h2>
+    
+    <!-- Video Element -->
+    <div class="video-container">
+        <video id="mainVideo" controls style="display: none;"></video>
+        <!-- Fallback display -->
+        <div id="videoFallback" style="background: black; min-height: 300px; display: flex; align-items: center; justify-content: center; color: white;">
+            Video player ready
+        </div>
+    </div>
+    
+    <!-- Custom Controls -->
+    <div class="controls">
+        <button class="ctrl-btn" id="playBtn">▶</button>
+        <button class="ctrl-btn" id="stopBtn">⏹</button>
+        <button class="ctrl-btn" id="muteBtn">🔊</button>
+        
+        <div class="progress-area">
+            <span class="time" id="currentTime">0:00</span>
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <span class="time" id="duration">0:00</span>
+        </div>
+        
+        <div class="volume-control">
+            <input type="range" id="volumeRange" min="0" max="1" step="0.01" value="1">
+        </div>
+        
+        <select id="speedRange">
+            <option value="0.5">0.5x</option>
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+        </select>
+        
+        <button class="ctrl-btn" id="fullscreenBtn">⛶</button>
+    </div>
+    
+    <!-- Upload Section -->
+    <div class="upload-section">
+        <h3>📁 ADD YOUR OWN VIDEO</h3>
+        
+        <div class="upload-row">
+            <input type="file" id="fileInput" accept="video/mp4,video/webm,video/ogg">
+            <button class="btn" id="uploadBtn">📤 Upload & Play</button>
+        </div>
+        
+        <div class="upload-row">
+            <input type="text" id="urlInput" placeholder="Paste video URL (example: https://example.com/video.mp4)">
+            <button class="btn btn-secondary" id="loadUrlBtn">🌐 Load URL</button>
+        </div>
+        
+        <div class="drag-zone" id="dragZone">
+            🎯 DRAG & DROP video file here
+        </div>
+        
+        <div class="status" id="statusMsg">
+            ✅ Ready — Upload a video file or paste a URL
+        </div>
+    </div>
+    
+    <!-- Playlist -->
+    <div class="playlist-section">
+        <div class="playlist-header">
+            <span>🎬 PLAYLIST</span>
+            <button class="small-btn" id="clearPlaylistBtn">Clear All</button>
+        </div>
+        <ul class="playlist" id="playlistContainer">
+            <li>📭 No videos yet. Upload a file above!</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    // ============ FULLY WORKING CUSTOM VIDEO PLAYER ============
+    
+    // Get DOM elements
+    const video = document.getElementById('mainVideo');
+    const videoFallback = document.getElementById('videoFallback');
+    const playBtn = document.getElementById('playBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const progressBar = document.getElementById('progressBar');
+    const progressFill = document.getElementById('progressFill');
+    const currentTimeSpan = document.getElementById('currentTime');
+    const durationSpan = document.getElementById('duration');
+    const volumeRange = document.getElementById('volumeRange');
+    const speedRange = document.getElementById('speedRange');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const fileInput = document.getElementById('fileInput');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const urlInput = document.getElementById('urlInput');
+    const loadUrlBtn = document.getElementById('loadUrlBtn');
+    const dragZone = document.getElementById('dragZone');
+    const statusMsg = document.getElementById('statusMsg');
+    const playlistContainer = document.getElementById('playlistContainer');
+    const clearPlaylistBtn = document.getElementById('clearPlaylistBtn');
+    
+    // Make video visible
+    video.style.display = 'block';
+    videoFallback.style.display = 'none';
+    
+    // ============ DATA ============
+    let playlist = [];
+    let currentIndex = -1;
+    let currentBlobUrl = null;
+    
+    // ============ HELPER FUNCTIONS ============
+    function formatTime(seconds) {
+        if (isNaN(seconds) || !isFinite(seconds)) return "0:00";
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+    
+    function updateProgress() {
+        if (video.duration && !isNaN(video.duration) && video.duration > 0) {
+            const percent = (video.currentTime / video.duration) * 100;
+            progressFill.style.width = percent + '%';
+            currentTimeSpan.textContent = formatTime(video.currentTime);
+            durationSpan.textContent = formatTime(video.duration);
+        }
+    }
+    
+    function renderPlaylist() {
+        playlistContainer.innerHTML = '';
+        if (playlist.length === 0) {
+            playlistContainer.innerHTML = '<li>📭 No videos yet. Upload a file above!</li>';
+            return;
+        }
+        
+        playlist.forEach((item, index) => {
+            const li = document.createElement('li');
+            li.innerHTML = `<span>${item.name}</span> <span>${index === currentIndex ? '▶️' : ''}</span>`;
+            if (index === currentIndex) li.classList.add('active');
+            li.onclick = () => {
+                playVideoFromPlaylist(index);
+            };
+            playlistContainer.appendChild(li);
+        });
+    }
+    
+    function playVideoFromPlaylist(index) {
+        if (index >= 0 && index < playlist.length) {
+            currentIndex = index;
+            const item = playlist[currentIndex];
+            loadAndPlayVideo(item.url, item.name);
+            renderPlaylist();
+        }
+    }
+    
+    function loadAndPlayVideo(url, name) {
+        // Clean up old blob URL
+        if (currentBlobUrl && currentBlobUrl !== url) {
+            URL.revokeObjectURL(currentBlobUrl);
+            currentBlobUrl = null;
+        }
+        
+        // Set video source
+        video.pause();
+        video.src = url;
+        video.load();
+        
+        // Try to play with user interaction
+        setTimeout(() => {
+            video.play().then(() => {
+                playBtn.innerHTML = '⏸';
+                statusMsg.innerHTML = `▶️ Playing: ${name}`;
+            }).catch((e) => {
+                playBtn.innerHTML = '▶';
+                statusMsg.innerHTML = `⚠️ Click play to start: ${name}`;
+                console.log("Autoplay prevented:", e);
+            });
+        }, 100);
+        
+        video.onloadedmetadata = function() {
+            durationSpan.textContent = formatTime(video.duration);
+            updateProgress();
+            statusMsg.innerHTML = `✅ Loaded: ${name}`;
+        };
+        
+        video.onerror = function() {
+            statusMsg.innerHTML = `❌ Error loading: ${name}`;
+        };
+        
+        video.ontimeupdate = updateProgress;
+    }
+    
+    function addVideoToPlaylist(url, name) {
+        // Check if already exists
+        const exists = playlist.some(item => item.url === url);
+        if (!exists) {
+            playlist.push({ name: name, url: url });
+            currentIndex = playlist.length - 1;
+            renderPlaylist();
+            loadAndPlayVideo(url, name);
+        } else {
+            // Find existing and play it
+            const existingIndex = playlist.findIndex(item => item.url === url);
+            currentIndex = existingIndex;
+            renderPlaylist();
+            loadAndPlayVideo(url, name);
+        }
+    }
+    
+    // ============ UPLOAD HANDLERS ============
+    function handleFileUpload(file) {
+        if (!file) {
+            statusMsg.innerHTML = '❌ No file selected';
+            return;
+        }
+        
+        if (!file.type.startsWith('video/')) {
+            statusMsg.innerHTML = '❌ Please select a video file (MP4, WebM, OGG)';
+            return;
+        }
+        
+        // Clean up old blob
+        if (currentBlobUrl) {
+            URL.revokeObjectURL(currentBlobUrl);
+        }
+        
+        const blobUrl = URL.createObjectURL(file);
+        currentBlobUrl = blobUrl;
+        
+        let fileName = file.name;
+        if (fileName.length > 40) fileName = fileName.substring(0, 37) + '...';
+        const fileSize = (file.size / 1024 / 1024).toFixed(2);
+        
+        addVideoToPlaylist(blobUrl, `📁 ${fileName} (${fileSize}MB)`);
+        statusMsg.innerHTML = `✅ Uploaded: ${file.name} (${fileSize} MB) - Playing now!`;
+        
+        // Clear file input
+        fileInput.value = '';
+    }
+    
+    function handleUrlImport() {
+        let url = urlInput.value.trim();
+        if (!url) {
+            statusMsg.innerHTML = '❌ Please enter a URL';
+            return;
+        }
+        
+        if (!url.startsWith('http://') && !url.startsWith('https://')) {
+            url = 'https://' + url;
+        }
+        
+        let name = url.split('/').pop();
+        if (name.length > 35) name = name.substring(0, 32) + '...';
+        if (!name.includes('.') || name.length < 3) name = 'Video from URL';
+        
+        addVideoToPlaylist(url, `🌐 ${name}`);
+        statusMsg.innerHTML = `✅ Loading URL: ${name}`;
+        urlInput.value = '';
+    }
+    
+    function clearPlaylist() {
+        if (confirm('Remove all videos from playlist?')) {
+            if (currentBlobUrl) {
+                URL.revokeObjectURL(currentBlobUrl);
+                currentBlobUrl = null;
+            }
+            playlist = [];
+            currentIndex = -1;
+            video.pause();
+            video.src = '';
+            renderPlaylist();
+            statusMsg.innerHTML = '📭 Playlist cleared. Upload a video to start.';
+            playBtn.innerHTML = '▶';
+        }
+    }
+    
+    // ============ VIDEO CONTROLS ============
+    function togglePlay() {
+        if (!video.src) {
+            statusMsg.innerHTML = '⚠️ No video loaded. Upload a file first!';
+            return;
+        }
+        
+        if (video.paused) {
+            video.play().catch(e => {
+                statusMsg.innerHTML = '❌ Cannot play: ' + e.message;
+            });
+            playBtn.innerHTML = '⏸';
+            statusMsg.innerHTML = '▶️ Playing';
+        } else {
+            video.pause();
+            playBtn.innerHTML = '▶';
+            statusMsg.innerHTML = '⏸️ Paused';
+        }
+    }
+    
+    function stopVideo() {
+        if (!video.src) return;
+        video.pause();
+        video.currentTime = 0;
+        playBtn.innerHTML = '▶';
+        updateProgress();
+        statusMsg.innerHTML = '⏹️ Stopped at beginning';
+    }
+    
+    function toggleMute() {
+        video.muted = !video.muted;
+        muteBtn.innerHTML = video.muted ? '🔇' : '🔊';
+    }
+    
+    function changeVolume() {
+        video.volume = parseFloat(volumeRange.value);
+        video.muted = false;
+        muteBtn.innerHTML = '🔊';
+    }
+    
+    function changeSpeed() {
+        video.playbackRate = parseFloat(speedRange.value);
+    }
+    
+    function seekVideo(e) {
+        if (!video.duration || !video.src) return;
+        const rect = progressBar.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        let percent = x / rect.width;
+        percent = Math.min(Math.max(percent, 0), 1);
+        video.currentTime = percent * video.duration;
+        updateProgress();
+    }
+    
+    function toggleFullscreen() {
+        const container = document.querySelector('.player-app');
+        if (!document.fullscreenElement) {
+            container.requestFullscreen().catch(e => console.log(e));
+        } else {
+            document.exitFullscreen();
+        }
+    }
+    
+    // ============ KEYBOARD SHORTCUTS ============
+    function handleKeyboard(e) {
+        if (e.target.tagName === 'INPUT') return;
+        switch(e.key.toLowerCase()) {
+            case ' ': 
+                e.preventDefault(); 
+                togglePlay(); 
+                break;
+            case 'arrowleft': 
+                e.preventDefault(); 
+                if (video.src) {
+                    video.currentTime = Math.max(0, video.currentTime - 5);
+                    updateProgress();
+                }
+                break;
+            case 'arrowright': 
+                e.preventDefault(); 
+                if (video.src) {
+                    video.currentTime = Math.min(video.duration, video.currentTime + 5);
+                    updateProgress();
+                }
+                break;
+            case 'm': 
+                e.preventDefault(); 
+                toggleMute(); 
+                break;
+            case 'f': 
+                e.preventDefault(); 
+                toggleFullscreen(); 
+                break;
+        }
+    }
+    
+    // ============ EVENT LISTENERS ============
+    playBtn.addEventListener('click', togglePlay);
+    stopBtn.addEventListener('click', stopVideo);
+    muteBtn.addEventListener('click', toggleMute);
+    volumeRange.addEventListener('input', changeVolume);
+    speedRange.addEventListener('change', changeSpeed);
+    progressBar.addEventListener('click', seekVideo);
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+    uploadBtn.addEventListener('click', () => handleFileUpload(fileInput.files[0]));
+    loadUrlBtn.addEventListener('click', handleUrlImport);
+    clearPlaylistBtn.addEventListener('click', clearPlaylist);
+    document.addEventListener('keydown', handleKeyboard);
+    
+    // File input change
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFileUpload(e.target.files[0]);
+        }
+    });
+    
+    // Drag and drop
+    dragZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dragZone.classList.add('drag-over');
+    });
+    
+    dragZone.addEventListener('dragleave', () => {
+        dragZone.classList.remove('drag-over');
+    });
+    
+    dragZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragZone.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('video/')) {
+            handleFileUpload(file);
+        } else {
+            statusMsg.innerHTML = '❌ Please drop a video file (MP4, WebM, OGG)';
+        }
+    });
+    
+    dragZone.addEventListener('click', () => {
+        fileInput.click();
+    });
+    
+    // Video event listeners
+    video.addEventListener('play', () => { playBtn.innerHTML = '⏸'; });
+    video.addEventListener('pause', () => { playBtn.innerHTML = '▶'; });
+    video.addEventListener('ended', () => { 
+        playBtn.innerHTML = '▶'; 
+        statusMsg.innerHTML = '✅ Video ended';
+    });
+    
+    // Add a sample video to get started
+    setTimeout(() => {
+        const sampleUrl = "https://www.w3schools.com/html/mov_bbb.mp4";
+        if (playlist.length === 0) {
+            playlist.push({ name: "🎬 Sample Video (Big Buck Bunny)", url: sampleUrl });
+            currentIndex = 0;
+            renderPlaylist();
+            loadAndPlayVideo(sampleUrl, "Sample Video");
+            statusMsg.innerHTML = '✅ Sample video loaded! You can also upload your own videos.';
+        }
+    }, 500);
+    
+    // Initial render
+    renderPlaylist();
+    statusMsg.innerHTML = '✅ Player ready! Upload a video file or drag & drop.';
+</script>
+</body>
+</html>
